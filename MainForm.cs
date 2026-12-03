@@ -16,7 +16,7 @@ public sealed class MainForm : Form
     private static readonly Color Border = Color.FromArgb(39, 51, 72);
     private static readonly Font UiFont = new("Microsoft YaHei UI", 9F);
     private static readonly Font TitleFont = new("Microsoft YaHei UI", 13F, FontStyle.Bold);
-    private static readonly Font TimerFont = new("Segoe UI", 30F, FontStyle.Bold);
+    private static readonly Font TimerFont = new("Segoe UI", 28F, FontStyle.Bold);
 
     private readonly AppConfig _config;
     private readonly StatsStore _stats = new();
@@ -33,8 +33,8 @@ public sealed class MainForm : Form
     private Button _stopButton = null!;
     private NumericUpDown _durationInput = null!;
     private CheckBox _scheduleEnabled = null!;
-    private DateTimePicker _scheduleStart = null!;
-    private DateTimePicker _scheduleEnd = null!;
+    private MaskedTextBox _scheduleStart = null!;
+    private MaskedTextBox _scheduleEnd = null!;
     private NumericUpDown _idleInput = null!;
     private TextBox _phraseInput = null!;
     private ComboBox _voiceInput = null!;
@@ -61,12 +61,13 @@ public sealed class MainForm : Form
         _config = AppConfig.Load();
         Text = "StudyBell · 学习铃";
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(1100, 800);
-        MinimumSize = new Size(1000, 730);
+        ClientSize = new Size(1180, 860);
+        MinimumSize = new Size(1080, 780);
         BackColor = Background;
         ForeColor = TextColor;
         Font = UiFont;
         AutoScaleMode = AutoScaleMode.Dpi;
+        AutoScroll = true;
         FormClosing += OnFormClosing;
 
         BuildUi();
@@ -92,27 +93,48 @@ public sealed class MainForm : Form
         };
         shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
         shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
-        shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(shell);
 
-        var header = new Panel { Dock = DockStyle.Fill, BackColor = Background };
+        var header = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Background,
+            ColumnCount = 3,
+            RowCount = 1,
+            Margin = new Padding(0),
+        };
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         header.Controls.Add(new Label
         {
             Text = "STUDYBELL",
             AutoSize = true,
-            Location = new Point(0, 10),
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0, 5, 10, 0),
             ForeColor = Accent,
             Font = new Font("Segoe UI Semibold", 11F),
-        });
+        }, 0, 0);
         header.Controls.Add(new Label
         {
-            Text = "学习铃    只在你走神时出现",
+            Text = "学习铃",
             AutoSize = true,
-            Location = new Point(112, 11),
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0, 8, 24, 0),
+            ForeColor = TextColor,
+            Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold),
+        }, 1, 0);
+        header.Controls.Add(new Label
+        {
+            Text = "只在你走神时出现",
+            AutoSize = true,
+            Anchor = AnchorStyles.Right,
+            Margin = new Padding(0, 8, 0, 0),
             ForeColor = Muted,
             Font = UiFont,
-        });
+        }, 2, 0);
         shell.Controls.Add(header, 0, 0);
         shell.SetColumnSpan(header, 2);
 
@@ -124,8 +146,8 @@ public sealed class MainForm : Form
             ColumnCount = 1,
             RowCount = 3,
         };
-        left.RowStyles.Add(new RowStyle(SizeType.Absolute, 265));
-        left.RowStyles.Add(new RowStyle(SizeType.Absolute, 135));
+        left.RowStyles.Add(new RowStyle(SizeType.Absolute, 285));
+        left.RowStyles.Add(new RowStyle(SizeType.Absolute, 145));
         left.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         shell.Controls.Add(left, 0, 1);
 
@@ -137,8 +159,8 @@ public sealed class MainForm : Form
             ColumnCount = 1,
             RowCount = 3,
         };
-        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 310));
-        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 180));
+        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 320));
+        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 190));
         right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         shell.Controls.Add(right, 1, 1);
 
@@ -218,7 +240,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Fill,
             BackColor = Card,
             Margin = new Padding(0, 0, 0, 14),
-            Padding = new Padding(20, 16, 20, 16),
+            Padding = new Padding(22, 16, 22, 16),
         };
         card.Paint += (_, eventArgs) =>
         {
@@ -230,7 +252,7 @@ public sealed class MainForm : Form
         {
             Text = title,
             Dock = DockStyle.Top,
-            Height = 28,
+            Height = 31,
             ForeColor = TextColor,
             Font = TitleFont,
         };
@@ -238,9 +260,9 @@ public sealed class MainForm : Form
         {
             Text = subtitle,
             Dock = DockStyle.Top,
-            Height = 28,
+            Height = 30,
             ForeColor = Muted,
-            Font = UiFont,
+            Font = new Font("Microsoft YaHei UI", 8.5F),
         };
         var body = new Panel { Dock = DockStyle.Fill, BackColor = Card };
         card.Controls.Add(body);
@@ -258,9 +280,9 @@ public sealed class MainForm : Form
             RowCount = 4,
             BackColor = Card,
         };
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 18));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 45));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         body.Controls.Add(grid);
 
@@ -337,12 +359,12 @@ public sealed class MainForm : Form
             ForeColor = Muted,
             Margin = new Padding(0, 9, 8, 0),
         });
-        _durationInput = new NumericUpDown
+        _durationInput = new NoSpinnerNumericUpDown
         {
             Minimum = 1,
             Maximum = 480,
             Value = _config.DurationMinutes,
-            Width = 72,
+            Width = 78,
             BackColor = CardAlt,
             ForeColor = TextColor,
             BorderStyle = BorderStyle.FixedSingle,
@@ -385,8 +407,8 @@ public sealed class MainForm : Form
             BackColor = Card,
             Margin = new Padding(0, 8, 14, 0),
         };
-        _scheduleStart = MakeTimePicker(_config.ScheduleStart);
-        _scheduleEnd = MakeTimePicker(_config.ScheduleEnd);
+        _scheduleStart = MakeTimeTextBox(_config.ScheduleStart);
+        _scheduleEnd = MakeTimeTextBox(_config.ScheduleEnd);
         row.Controls.Add(_scheduleEnabled);
         row.Controls.Add(_scheduleStart);
         row.Controls.Add(new Label
@@ -432,12 +454,12 @@ public sealed class MainForm : Form
             ForeColor = TextColor,
             Margin = new Padding(0, 9, 8, 0),
         });
-        _idleInput = new NumericUpDown
+        _idleInput = new NoSpinnerNumericUpDown
         {
             Minimum = 1,
             Maximum = 120,
             Value = _config.IdleMinutes,
-            Width = 72,
+            Width = 78,
             BackColor = CardAlt,
             ForeColor = TextColor,
             BorderStyle = BorderStyle.FixedSingle,
@@ -624,19 +646,20 @@ public sealed class MainForm : Form
         return (number, panel);
     }
 
-    private DateTimePicker MakeTimePicker(string value)
+    private MaskedTextBox MakeTimeTextBox(string value)
     {
-        var parsed = ScheduleHelper.ParseClock(value);
-        return new DateTimePicker
+        return new MaskedTextBox
         {
-            Format = DateTimePickerFormat.Custom,
-            CustomFormat = "HH:mm",
-            ShowUpDown = true,
-            Value = DateTime.Today.AddHours(parsed.Hour).AddMinutes(parsed.Minute),
-            Width = 76,
-            CalendarForeColor = TextColor,
-            CalendarMonthBackground = CardAlt,
-            Margin = new Padding(0, 4, 0, 0),
+            Mask = "00:00",
+            Text = value,
+            Width = 82,
+            BackColor = CardAlt,
+            ForeColor = TextColor,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = UiFont,
+            TextAlign = HorizontalAlignment.Center,
+            InsertKeyMode = InsertKeyMode.Overwrite,
+            Margin = new Padding(0, 5, 0, 0),
         };
     }
 
@@ -681,10 +704,8 @@ public sealed class MainForm : Form
             _config.PhoneEnabled = _phoneEnabled.Checked;
             _config.NtfyTopic = _topicInput.Text.Trim();
             _config.ScheduleEnabled = _scheduleEnabled.Checked;
-            _config.ScheduleStart = _scheduleStart.Value.ToString(
-                "HH:mm", CultureInfo.InvariantCulture);
-            _config.ScheduleEnd = _scheduleEnd.Value.ToString(
-                "HH:mm", CultureInfo.InvariantCulture);
+            _config.ScheduleStart = _scheduleStart.Text;
+            _config.ScheduleEnd = _scheduleEnd.Text;
             _config.Validate();
             _config.Save();
             return true;
@@ -709,7 +730,8 @@ public sealed class MainForm : Form
         var deadline = now.AddMinutes(_config.DurationMinutes);
         if (source == "计划")
         {
-            var end = DateTime.Today.Add(_scheduleEnd.Value.TimeOfDay);
+            var endTime = ScheduleHelper.ParseClock(_scheduleEnd.Text);
+            var end = DateTime.Today.Add(endTime.ToTimeSpan());
             if (end <= now)
                 end = end.AddDays(1);
             if (end < deadline)
@@ -900,6 +922,28 @@ public sealed class MainForm : Form
         _timer.Stop();
         _alarmSpeechTimer.Stop();
         _voice.Dispose();
+    }
+}
+
+public sealed class NoSpinnerNumericUpDown : NumericUpDown
+{
+    public NoSpinnerNumericUpDown()
+    {
+        TextAlign = HorizontalAlignment.Center;
+    }
+
+    protected override void OnHandleCreated(EventArgs eventArgs)
+    {
+        base.OnHandleCreated(eventArgs);
+        if (Controls.Count > 0)
+            Controls[0].Visible = false;
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs eventArgs)
+    {
+        if (!Focused)
+            return;
+        base.OnMouseWheel(eventArgs);
     }
 }
 
