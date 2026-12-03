@@ -18,4 +18,6 @@ obj/
 .build-home/
 .nuget-packages/
 artifacts/
+.tools/
+*.lnk
 
